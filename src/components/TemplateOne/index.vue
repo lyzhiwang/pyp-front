@@ -173,7 +173,7 @@ export default {
     width: 100%;
     height: 100%;
     position: absolute;
-    filter: blur(2.35px);
+    // filter: blur(2.35px); 
     top: 0;
     left: 0;
     bottom: 0;

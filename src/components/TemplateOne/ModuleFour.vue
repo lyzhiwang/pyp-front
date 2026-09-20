@@ -3,7 +3,7 @@
     <!-- <div class="ModuleFour_title">商家团购/朋友圈/小程序</div> -->
 
     <div class="title_box">
-      <img class="title_icon" src="@/assets/home/title/title_4.png" alt="" />
+      <img class="title_icon" src="@/assets/home/title/title_6.png" alt="" />
     </div>
 
     <div class="ModuleFour_list">
@@ -231,7 +231,7 @@ export default {
     text-align: left;
     .title_icon {
       // width: 111px;
-      width: 96px;
+      width: 98px;
       height: auto;
     }
   }
