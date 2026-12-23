@@ -482,18 +482,36 @@ export default {
     // 跳转
     jumpTo() {
       this.getTouchData({id: this.activity.id, type: this.copyData.type })
-      // 小红书图文发布：走 xhs.share 发布流程
-      if (this.copyData.type === 6) {
+      // 小红书发布：走 xhs.share 发布流程（type 6 图文，type 3 视频）
+      if (this.copyData.type === 6 || this.copyData.type === 3) {
+        // 复制文案 两个类型都需要
         this.cope(this.copyData.content);
         getSignature().then((res) => {
           const signature = res.data;
-          xhs.share({
-            shareInfo: {
-              type: 'normal', // 必填，笔记类型 'video' | 'normal'
-              images: this.copyData.imgList,
+          // 默认小红书图文
+          let shareInfo = {
+            type: 'normal', // 必填，笔记类型 'video' | 'normal'
+            images: this.copyData.imgList,
+            title: this.copyData.noteTitle, // 笔记标题
+            content: this.copyData.content, // 笔记正文
+          };
+          // 小红书视频：xhs_type 为 1/3/4 时按视频分享
+          if (
+            this.copyData.type === 3 &&
+            [1, 3, 4].indexOf(this.copyData.xhsType) !== -1
+          ) {
+            shareInfo = {
+              type: 'video', // 必填，笔记类型 'video' | 'normal'
               title: this.copyData.noteTitle, // 笔记标题
               content: this.copyData.content, // 笔记正文
-            },
+              video: this.copyData.video, // 视频类型必填，必须是服务器地址
+              cover:
+                this.copyData.video +
+                '?x-oss-process=video/snapshot,w_120,t_1000,f_jpg,m_fast,ar_auto', // 视频封面图，必须是服务器地址，暂时不支持本地文件
+            };
+          }
+          xhs.share({
+            shareInfo: shareInfo,
             verifyConfig: {
               appKey: signature.appKey, // 必填，应用的唯一标识
               nonce: signature.nonce, // 必填，服务端生成签名的随机字符串

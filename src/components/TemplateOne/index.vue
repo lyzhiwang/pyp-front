@@ -23,6 +23,7 @@
       >
         <ModuleOne
           @openCover="openCover"
+          @openPopup="openPopup"
           @CallForAChauffeur="CallForAChauffeur"
           @releaseKs="releaseKs"
         />
