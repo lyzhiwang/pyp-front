@@ -90,14 +90,12 @@
 
 <script>
 import { mapState, mapActions } from 'vuex';
-import { getImageXhs, getSignature } from '@/api/index';
+import { getImageXhs } from '@/api/index';
 export default {
   name: 'ModuleFive',
   data() {
     return {
       xhs_data: {}, //小红书数据
-      info: {},
-      signature: [],
     };
   },
   computed: {
@@ -141,31 +139,16 @@ export default {
       getImageXhs({ id: this.activity.id }).then((res) => {
         if (res.data) {
           this.xhs_data = res.data;
-          this.getTouchData({id: this.activity.id, type: 6 })
-          getSignature().then((res) => {
-            this.signature = res.data;
-            this.info = {
-              type: 'normal', // 必填，笔记类型 'video' | 'normal'
-              images: this.xhs_data.xhs_media,
-              title: this.xhs_data.xhs_title, // 笔记标题
-              content: this.xhs_data.xhs_content, // 笔记正文
-              // video: this.xhs_data.xhs_media, // 视频类型必填，必须是服务器地址
-              // cover: this.xhs_data.xhs_media, // 视频封面图，必须是服务器地址，暂时不支持本地文件
-            };
-            xhs.share({
-              shareInfo: this.info,
-              verifyConfig: {
-                appKey: this.signature.appKey, //必填，应用的唯一标识,
-                nonce: this.signature.nonce, // 必填，服务端生成签名的随机字符串
-                timestamp: this.signature.timeStamp, // 必填，服务端生成签名的时间戳
-                signature: this.signature.signature, // 必填，服务端生成的签名
-              },
-              fail: (e) => {
-                console.log(e, '失败');
-                // 调用失败时执行的回调函数
-              },
-            });
-          });
+          var params = {
+            title: '小红书文案', // 弹窗标题
+            noteTitle: this.xhs_data.xhs_title, // 笔记标题
+            content: this.xhs_data.xhs_content, // 笔记正文
+            imgList: this.xhs_data.xhs_media, // 笔记图片
+            imgTitle: '笔记图片', // 图片区域标题
+            type: 6, // 类型：小红书图文发布
+            btnText: '去发布', // 按钮文案
+          };
+          this.$emit('openPopup', params);
         }
       });
     },

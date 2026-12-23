@@ -75,13 +75,19 @@
     >
       <div class="copy_boX">
         <div class="copy_title">{{ copyData.title }}</div>
+        <div v-if="copyData.noteTitle" class="copywriting">
+          <div class="copy_content">{{ copyData.noteTitle }}</div>
+          <div class="copy_btn" @click="cope(copyData.noteTitle)">复制标题</div>
+        </div>
         <div class="copywriting">
           <div class="copy_content">{{ copyData.content }}</div>
-          <div class="copy_btn" @click="cope(copyData.content)">点击复制</div>
+          <div class="copy_btn" @click="cope(copyData.content)">
+            {{ copyData.noteTitle ? '复制正文' : '点击复制' }}
+          </div>
         </div>
 
         <div v-if="copyData.imgList && copyData.imgList.length > 0" class="copy_img">
-          <div class="copy_img_title">评论图片</div>
+          <div class="copy_img_title">{{ copyData.imgTitle || '评论图片' }}</div>
           <div class="copy_img_list">
             <img
               v-for="(item, index) in copyData.imgList"
@@ -169,6 +175,7 @@ import {
   getCode,
   postKsPublishVideo,
   getDaiJiaUrl,
+  getSignature,
 } from '@/api/index';
 
 export default {
@@ -190,8 +197,10 @@ export default {
       copyData: {
         // 复制弹窗数据
         title: '', // 弹窗标题
+        noteTitle: '', // 笔记标题
         content: '', // 文案内容
         imgList: [], // 图片列表
+        imgTitle: '', // 图片区域标题
         url: '', // 链接
         type: 1, // 类型
         btnText: '', // 按钮文案
@@ -473,6 +482,32 @@ export default {
     // 跳转
     jumpTo() {
       this.getTouchData({id: this.activity.id, type: this.copyData.type })
+      // 小红书图文发布：走 xhs.share 发布流程
+      if (this.copyData.type === 6) {
+        this.cope(this.copyData.content);
+        getSignature().then((res) => {
+          const signature = res.data;
+          xhs.share({
+            shareInfo: {
+              type: 'normal', // 必填，笔记类型 'video' | 'normal'
+              images: this.copyData.imgList,
+              title: this.copyData.noteTitle, // 笔记标题
+              content: this.copyData.content, // 笔记正文
+            },
+            verifyConfig: {
+              appKey: signature.appKey, // 必填，应用的唯一标识
+              nonce: signature.nonce, // 必填，服务端生成签名的随机字符串
+              timestamp: signature.timeStamp, // 必填，服务端生成签名的时间戳
+              signature: signature.signature, // 必填，服务端生成的签名
+            },
+            fail: (e) => {
+              console.log(e, '失败');
+              // 调用失败时执行的回调函数
+            },
+          });
+        });
+        return;
+      }
       window.location.href = this.copyData.url;
     },
 

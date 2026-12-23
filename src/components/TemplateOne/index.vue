@@ -78,7 +78,7 @@
           activity.custom_url_switch
         "
       >
-        <ModuleFive @openCover="openCover" />
+        <ModuleFive @openCover="openCover" @openPopup="openPopup" />
       </template>
 
       <!--  -->
